@@ -30,11 +30,17 @@ class DorisConfig:
 
     def __init__(self):
         """Initialize the configuration from environment variables."""
-        self._validate_required_vars()
+        # Check if in test mode (MCP_TEST environment variable)
+        self._test_mode = os.getenv("MCP_TEST", "false").lower() == "true"
+        
+        if not self._test_mode:
+            self._validate_required_vars()
 
     @property
     def host(self) -> str:
         """Get the Doris host."""
+        if self._test_mode:
+            return os.getenv("DORIS_HOST", "localhost")
         return os.environ["DORIS_HOST"]
 
     @property
@@ -49,11 +55,15 @@ class DorisConfig:
     @property
     def username(self) -> str:
         """Get the Doris username."""
+        if self._test_mode:
+            return os.getenv("DORIS_USER", "test_user")
         return os.environ["DORIS_USER"]
 
     @property
     def password(self) -> str:
         """Get the Doris password."""
+        if self._test_mode:
+            return os.getenv("DORIS_PASSWORD", "test_password")
         return os.environ["DORIS_PASSWORD"]
 
     @property
